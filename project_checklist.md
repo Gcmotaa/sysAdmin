@@ -11,8 +11,8 @@
 - [x] **NTP & Network Verification:** Verify `chronyc tracking` / `timedatectl` (within Kerberos's 5-minute tolerance) and inter-VM connectivity across all 4 machines.
 - [x] **FreeIPA Server (`rocky`):** Install and configure FreeIPA (`GROUP36.LAN`) with LDAP, Kerberos, DNS, and CA, with `SELinux` enforcing.
 - [x] **IPA Client Enrollment (`desktop`):** Join `desktop` to `GROUP36.LAN` using `ipa-client-install` and configure DNS to point to `10.10.10.3`.
-- [X] **IPA Client Enrollment (`openmediavault`):** Point DNS to `10.10.10.3` and enroll `openmediavault` as an IPA client (`ipa-client-install`).
-- [ ] **Windows Kerberos Integration (`windows`):** Point DNS to `10.10.10.3`, configure `ksetup` for realm `GROUP36.LAN`, and map Kerberos login acco  unts.
+- [x] **IPA Client Enrollment (`openmediavault`):** Point DNS to `10.10.10.3` and enroll `openmediavault` as an IPA client (`ipa-client-install`).
+- [x] **Windows Kerberos Integration (`windows`):** Point DNS to `10.10.10.3`, configure `ksetup` for realm `GROUP36.LAN`, and map Kerberos login acco  unts.
 - [x] **Test User Creation:** Create user `ana` (`ipa user-add ana`) and initialize her password on `rocky`.
 
 ---
@@ -21,7 +21,7 @@
 - [x] **UC1 — RAID Benchmarking (`fio`):**
   - [x] Run 3-repetition `fio` benchmarks (`--direct=1`, `seq-read`, `seq-write`, `rand-read`, `rand-write`) across `reference`, `raid0`, `raid1`, `raid5`, `raid6`, `raid10`, `raid5-degraded`, and `raid5-rebuild`.
   - [x] Export the 96 JSON result files to `Very-Tuf` and generate summary tables and plots (MB/s and IOPS).
-  - [ ] **Choose & Justify RAID Level:** Select the final RAID level for `openmediavault` based on MB/s, IOPS, usable capacity, fault tolerance, and hypervisor shared-storage analysis.
+  - [x] **Choose & Justify RAID Level:** Select the final RAID level for `openmediavault` based on MB/s, IOPS, usable capacity, fault tolerance, and hypervisor shared-storage analysis.
 - [ ] **UC2 — Disk Failure & Reconstruction:**
   - [ ] Configure `mdadm-monitor` to trigger a local email or script alert on disk failure.
   - [ ] With `ana`'s home mounted and actively being written to on `desktop`, fail a disk (`mdadm --fail`), verify the hot spare activates automatically, and record rebuild time.
@@ -30,12 +30,12 @@
 ---
 
 ## Phase 3: Production Storage, Shares & Automount
-- [ ] **Final RAID & LVM (`openmediavault`):** Build the chosen RAID array (`/dev/md0` + spare if applicable), create volume group `vg_data` and logical volume `lv_homes`, and mount at `/srv/homes`.
-- [ ] **NFSv4 + Kerberos (`openmediavault`):** Export `/srv/homes` to `10.10.10.0/28` with `rw,sec=krb5p,root_squash,no_subtree_check`.
+- [x] **Final RAID & LVM (`openmediavault`):** Build the chosen RAID array (`/dev/md0` + spare if applicable), create volume group `vg_data` and logical volume `lv_homes`, and mount at `/srv/homes`.
+- [x] **NFSv4 + Kerberos (`openmediavault`):** Export `/srv/homes` to `10.10.10.0/28` with `rw,sec=krb5p,root_squash,no_subtree_check`.
 - [ ] **SMB3 + Kerberos (`openmediavault`):** Configure Samba to share `/srv/homes` over SMB3 with Kerberos authentication on the same underlying directory.
-- [ ] **FreeIPA Automount Maps (`rocky`):** Configure `auto.master` and `auto.home` maps in FreeIPA so `/home/<user>` mounts automatically from `openmediavault` via NFSv4 (`krb5p`).
+- [x] **FreeIPA Automount Maps (`rocky`):** Configure `auto.master` and `auto.home` maps in FreeIPA so `/home/<user>` mounts automatically from `openmediavault` via NFSv4 (`krb5p`).
 - [ ] **Client Auto-Mounting:**
-  - [ ] Configure `autofs` + SSSD on `desktop` to mount `/home/<user>` from FreeIPA maps on login.
+  - [x] Configure `autofs` + SSSD on `desktop` to mount `/home/<user>` from FreeIPA maps on login.
   - [ ] Configure `windows` so `H:` maps automatically to `\\openmediavault\homes` via SMB3 without re-prompting for credentials.
 
 ---
@@ -48,7 +48,7 @@
   - [ ] Verify `root_squash`, `/etc/exports` subnet restriction, and `nftables` rules (allowing `2049/tcp` only from `10.10.10.0/24`), then remove `/srv/teste`.
   - [ ] Benchmark one `fio` profile over NFS for `sys`, `krb5`, and `krb5p` to measure encryption/integrity overhead.
 - [ ] **UC4 — Account Lifecycle, HBAC & Sudo:**
-  - [ ] Create `alunos` and `docentes` groups in FreeIPA, add `ana` to `alunos`, and configure HBAC rules (`alunos` → `desktop` only; `docentes` → all hosts).
+  - [x] Create `alunos` and `docentes` groups in FreeIPA, add `ana` to `alunos`, and configure HBAC rules (`alunos` → `desktop` only; `docentes` → all hosts).
   - [ ] Create a FreeIPA `sudo` rule granting `docentes` sudo privileges on `desktop` without touching local `/etc/sudoers`.
   - [ ] Change `ana`'s password on `windows` (`Ctrl+Alt+Del`) and verify immediate login on `desktop`.
   - [ ] Disable and re-enable `ana` in FreeIPA and capture login/denial logs in `journalctl` (`desktop`) and KDC logs (`rocky`).
@@ -62,8 +62,8 @@
 
 ## Phase 5: End-to-End Verification & Final Report
 - [ ] **Section 4 End-to-End Test:**
-  - [ ] Create `ana` on `rocky` and assign her to `alunos`.
-  - [ ] Log into `desktop` as `ana`, verify automatic NFSv4 `krb5p` home mount, and create `notas.txt`.
+  - [x] Create `ana` on `rocky` and assign her to `alunos`.
+  - [x] Log into `desktop` as `ana`, verify automatic NFSv4 `krb5p` home mount, and create `notas.txt`.
   - [ ] Log into `windows` as `ana@GROUP36.LAN`, verify `H:` SMB3 mount, append a line to `notas.txt`, and confirm visibility on `desktop` and ownership by `ana` on `openmediavault`.
   - [ ] Fail one disk on `openmediavault` (`mdadm --fail`) and confirm the spare rebuilds transparently without interrupting `ana`.
   - [ ] Disable `ana` (`ipa user-disable ana`) and verify login and home mounting fail on both `desktop` and `windows`.
