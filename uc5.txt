@@ -1,0 +1,55 @@
+UC5
+a)done
+b)done
+c)
+scooby@shaggy:~$ sudo ls -l /tmp/uc5-restore/srv/homes/ana/
+total 4
+-rw-rw-r-- 1 ana ana 14 Dec  1 15:16 test.txt
+scooby@shaggy:~$ sudo ls -l /srv/homes/ana/
+total 24
+-rw-rw-r-- 1 ana ana    14 Dec  1 15:16 test.txt
+-rw-rw-r-- 1 ana ana 20197 Dec  1 22:08 uc2-raid-failure-test.log
+scooby@shaggy:~$ sudo cat /tmp/uc5-restore/srv/homes/ana/test.txt
+testing
+
+
+vwavscooby@shaggysudo cat /srv/
+homes/  pillar/ salt/   teste/  
+scooby@shaggy:~$ sudo cat /srv/homes/
+ana/        lost+found/ 
+scooby@shaggy:~$ sudo cat /srv/homes/ana/test.txt
+testing
+
+
+vwavscooby@shaggy:~$ 
+
+d)
+I stopped the nfs and samba services
+unmounted srv/homes
+removed the volume group "sudo dmsetup remove /dev/mapper/vg_homes-homes"
+stopped the raid6
+recreated raid6
+recreated pv, vg and LV 
+created the filesystem
+updated /etc/fstab with the new filesystem UUID so it gets mounted on boot
+mounted /srv/homes
+recovered with restic
+activated samba and nfs.
+working.
+raid recovery took 40 mins, commands took another 30 but if the process was automated/ documented, could be almost instant. would only need to wait for the raid to be done synchronizing
+
+e)
+scooby@shaggy:~$ sudo restic-homes check
+using temporary cache in /tmp/restic-check-cache-1079703385
+create exclusive lock for repository
+repository bed8f8b6 opened (version 2, compression level auto)
+created new cache in /tmp/restic-check-cache-1079703385
+load indexes
+[0:01] 100.00%  2 / 2 index files loaded
+check all packs
+check snapshots, trees and blobs
+[0:01] 100.00%  3 / 3 snapshots
+no errors were found
+
+Without the key the data is lost. The data is still in the backup but it cannot be decrypted.
+The data is encrypted so even if Google could access our files it would be encrypted.
