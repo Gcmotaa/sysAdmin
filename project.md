@@ -9,8 +9,6 @@ Started by running the benchmarks and then installing chrony to sync every syste
 
 
 UC1
-reference raid0 and raid1 benchmarks were taken in a different day from raid5, raid6 and raid10. unusual values between the 2 sets may be due to that difference
-
 
 
 

@@ -1,101 +1,101 @@
-    a)
-    using ipa hbacrule-add and ipa sudorule-add i created:
-    [scooby@rocky ~]$ ipa hbacrule-find
-    --------------------
-    4 HBAC rules matched
-    --------------------
-    Rule name: allow_all
-    User category: all
-    Host category: all
-    Service category: all
-    Description: Allow all users to access any host from any host
-    Enabled: False
+        a)
+        using ipa hbacrule-add and ipa sudorule-add i created:
+        [scooby@rocky ~]$ ipa hbacrule-find
+        --------------------
+        4 HBAC rules matched
+        --------------------
+        Rule name: allow_all
+        User category: all
+        Host category: all
+        Service category: all
+        Description: Allow all users to access any host from any host
+        Enabled: False
 
-    Rule name: allow_systemd-user
-    User category: all
-    Host category: all
-    Description: Allow pam_systemd to run user@.service to create a system user session
-    Enabled: True
+        Rule name: allow_systemd-user
+        User category: all
+        Host category: all
+        Description: Allow pam_systemd to run user@.service to create a system user session
+        Enabled: True
 
-    Rule name: alunos_desktop
-    Service category: all
-    Enabled: True
+        Rule name: alunos_desktop
+        Service category: all
+        Enabled: True
 
-    Rule name: docentes_all
-    Host category: all
-    Service category: all
-    Enabled: True
-    ----------------------------
-    Number of entries returned 4
-    ----------------------------
-    [scooby@rocky ~]$ ipa sudorule-find
-    -------------------
-    1 Sudo Rule matched
-    -------------------
-    Rule name: docentes_sudo
-    Enabled: True
-    Command category: all
-    RunAs User category: all
-    RunAs Group category: all
-    ----------------------------
-    Number of entries returned 1
-    ----------------------------
+        Rule name: docentes_all
+        Host category: all
+        Service category: all
+        Enabled: True
+        ----------------------------
+        Number of entries returned 4
+        ----------------------------
+        [scooby@rocky ~]$ ipa sudorule-find
+        -------------------
+        1 Sudo Rule matched
+        -------------------
+        Rule name: docentes_sudo
+        Enabled: True
+        Command category: all
+        RunAs User category: all
+        RunAs Group category: all
+        ----------------------------
+        Number of entries returned 1
+        ----------------------------
 
-    and using ipa hbactest we can test the rules:
-    [scooby@rocky ~]$ ipa hbactest
-    User name: ana
-    Target host: desktop
-    Service: ssh
-    ---------------------
-    Access granted: False
-    ---------------------
-    Not matched rules: allow_systemd-user
-    Not matched rules: alunos_desktop
-    Not matched rules: docentes_all
-    [scooby@rocky ~]$ ipa hbactest
-    User name: ana
-    Target host: daphne
-    Service: ssh
-    --------------------
-    Access granted: True
-    --------------------
-    Matched rules: alunos_desktop
-    Not matched rules: allow_systemd-user
-    Not matched rules: docentes_all
-    [scooby@rocky ~]$ ipa hbactest
-    User name: ana
-    Target host: shaggy
-    Service: ssh
-    ---------------------
-    Access granted: False
-    ---------------------
-    Not matched rules: allow_systemd-user
-    Not matched rules: alunos_desktop
-    Not matched rules: docentes_all
-    [scooby@rocky ~]$ ipa hbactest
-    User name: bob
-    Target host: shaggy
-    Service: ssh
-    --------------------
-    Access granted: True
-    --------------------
-    Matched rules: docentes_all
-    Not matched rules: allow_systemd-user
-    Not matched rules: alunos_desktop
-    [scooby@rocky ~]$ 
+        and using ipa hbactest we can test the rules:
+        [scooby@rocky ~]$ ipa hbactest
+        User name: ana
+        Target host: desktop
+        Service: ssh
+        ---------------------
+        Access granted: False
+        ---------------------
+        Not matched rules: allow_systemd-user
+        Not matched rules: alunos_desktop
+        Not matched rules: docentes_all
+        [scooby@rocky ~]$ ipa hbactest
+        User name: ana
+        Target host: daphne
+        Service: ssh
+        --------------------
+        Access granted: True
+        --------------------
+        Matched rules: alunos_desktop
+        Not matched rules: allow_systemd-user
+        Not matched rules: docentes_all
+        [scooby@rocky ~]$ ipa hbactest
+        User name: ana
+        Target host: shaggy
+        Service: ssh
+        ---------------------
+        Access granted: False
+        ---------------------
+        Not matched rules: allow_systemd-user
+        Not matched rules: alunos_desktop
+        Not matched rules: docentes_all
+        [scooby@rocky ~]$ ipa hbactest
+        User name: bob
+        Target host: shaggy
+        Service: ssh
+        --------------------
+        Access granted: True
+        --------------------
+        Matched rules: docentes_all
+        Not matched rules: allow_systemd-user
+        Not matched rules: alunos_desktop
+        [scooby@rocky ~]$ 
 
-b)
-"Dec 02 19:09:17 rocky.group36.lan kadmind[34096](Notice): chpw request from 10.10.10.6 for ana@GROUP36.LAN: success
-"
+    b)
+    "Dec 02 19:09:17 rocky.group36.lan kadmind[34096](Notice): chpw request from 10.10.10.6 for ana@GROUP36.LAN: success
+    "
 
-c)
-desktop:
-Dec 02 19:46:45 daphne.group36.lan su[194127]: pam_sss(su-l:auth): authentication failure; logname=scooby uid=1000 euid=0 tty=/dev/pts/2 ruser=scooby rhost= user=ana
-Dec 02 19:46:45 daphne.group36.lan su[194127]: pam_sss(su-l:auth): received for user ana: 6 (Permission denied)
-Dec 02 19:46:47 daphne.group36.lan su[194127]: FAILED SU (to ana) scooby on pts/2
+    c)
+    desktop:
+    Dec 02 19:46:45 daphne.group36.lan su[194127]: pam_sss(su-l:auth): authentication failure; logname=scooby uid=1000 euid=0 tty=/dev/pts/2 ruser=scooby rhost= user=ana
+    Dec 02 19:46:45 daphne.group36.lan su[194127]: pam_sss(su-l:auth): received for user ana: 6 (Permission denied)
+    Dec 02 19:46:47 daphne.group36.lan su[194127]: FAILED SU (to ana) scooby on pts/2
 
-rocky:
-success:
-Dec 02 19:46:31 rocky.group36.lan krb5kdc[37972](info): AS_REQ (6 etypes {aes256-cts-hmac-sha1-96(18), aes128-cts-hmac-sha1-96(17), aes256-cts-hmac-sha384-192(20), aes128-cts-hmac-sha256-128(19), camellia128-cts-cmac(25), camellia256-cts-cmac(26)}) 10.10.10.6: ISSUE: authtime 1796240791, etypes {rep=aes256-cts-hmac-sha1-96(18), tkt=aes256-cts-hmac-sha384-192(20), ses=aes256-cts-hmac-sha1-96(18)}, ana@GROUP36.LAN for krbtgt/GROUP36.LAN@GROUP36.LAN
-fail:
-Dec 02 19:46:45 rocky.group36.lan krb5kdc[37971](info): AS_REQ (6 etypes {aes256-cts-hmac-sha1-96(18), aes128-cts-hmac-sha1-96(17), aes256-cts-hmac-sha384-192(20), aes128-cts-hmac-sha256-128(19), camellia128-cts-cmac(25), camellia256-cts-cmac(26)}) 10.10.10.6: CLIENT LOCKED OUT: ana@GROUP36.LAN for krbtgt/GROUP36.LAN@GROUP36.LAN, Client's credentials have been revoked
+    rocky:
+    success:
+    Dec 02 19:46:31 rocky.group36.lan krb5kdc[37972](info): AS_REQ (6 etypes {aes256-cts-hmac-sha1-96(18), aes128-cts-hmac-sha1-96(17), aes256-cts-hmac-sha384-192(20), aes128-cts-hmac-sha256-128(19), camellia128-cts-cmac(25), camellia256-cts-cmac(26)}) 10.10.10.6: ISSUE: authtime 1796240791, etypes {rep=aes256-cts-hmac-sha1-96(18), tkt=aes256-cts-hmac-sha384-192(20), ses=aes256-cts-hmac-sha1-96(18)}, ana@GROUP36.LAN for krbtgt/GROUP36.LAN@GROUP36.LAN
+    fail:
+    Dec 02 19:46:45 rocky.group36.lan krb5kdc[37971](info): AS_REQ (6 etypes {aes256-cts-hmac-sha1-96(18), aes128-cts-hmac-sha1-96(17), aes256-cts-hmac-sha384-192(20), aes128-cts-hmac-sha256-128(19), camellia128-cts-cmac(25), camellia256-cts-cmac(26)}) 10.10.10.6: CLIENT LOCKED OUT: ana@GROUP36.LAN for krbtgt/GROUP36.LAN@GROUP36.LAN, Client's credentials have been revoked
